@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>입체로 놓기 시험</title>
+<script>
+  // 아주 이른 오류도 결과에 남긴다
+  window.__early = [];
+  window.addEventListener('error', function (e) { window.__early.push('페이지 오류: ' + (e.message || (e.target && e.target.src) || e)); }, true);
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/" } }</script>
+<!-- 공간 인식 엔진: 8th Wall Distributed Engine Binary (Niantic Spatial, XR Engine License Agreement) -->
+<script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
+<script src="https://cdn.jsdelivr.net/npm/@8thwall/xrextras@1.0.0/dist/xrextras.js" crossorigin="anonymous"></script>
+<style>
+  :root { --bg:#0f1014; --card:#181a20; --line:#2a2d36; --ink:#e8e2d0; --dim:#9a968a; --amber:#e0a84b; --red:#c8453b; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); overflow:hidden; }
+  body { font-family:-apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; font-size:16px; line-height:1.55; word-break:keep-all; -webkit-text-size-adjust:100%; }
+  #camerafeed { position:fixed; left:0; top:0; width:100%; height:100%; display:block; }
+  h1 { font-size:19px; margin:4px 0 2px; display:flex; align-items:center; gap:8px; }
+  h1 small { font-size:11px; font-weight:600; color:var(--bg); background:var(--amber); padding:2px 7px; border-radius:99px; }
+  p { margin:6px 0; } ol { margin:6px 0; padding-left:22px; }
+  a { color:var(--amber); }
+  .dim { color:var(--dim); font-size:13.5px; }
+  .tiny { color:var(--dim); font-size:11.5px; line-height:1.45; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; }
+  button { font:inherit; color:var(--ink); background:#23262f; border:1px solid var(--line); border-radius:12px; padding:11px 14px; min-height:46px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  button.primary, button.on { background:var(--amber); border-color:var(--amber); color:#16130c; font-weight:700; }
+  button:disabled { opacity:.5; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; } .row > button { flex:1 1 auto; }
+  .small button { min-height:38px; padding:6px 10px; font-size:14px; }
+  #intro, #panel { position:fixed; left:0; top:0; right:0; bottom:0; overflow:auto; -webkit-overflow-scrolling:touch; background:var(--bg); padding:14px 14px 40px; }
+  #intro { z-index:20; } #panel { z-index:30; background:rgba(15,16,20,.97); }
+  #intro > div, #panel > div { max-width:520px; margin:0 auto; }
+  #hud { position:fixed; left:0; top:0; right:0; bottom:0; z-index:10; pointer-events:none; }
+  #pill { position:absolute; left:50%; top:calc(12px + env(safe-area-inset-top)); transform:translateX(-50%); max-width:calc(100% - 24px); text-align:center;
+          background:rgba(15,16,20,.8); border:1px solid rgba(255,255,255,.14); padding:7px 14px; border-radius:18px; font-size:14px; }
+  #pill.good { background:rgba(224,168,75,.95); color:#16130c; border-color:transparent; font-weight:700; }
+  #pill.bad { background:rgba(200,69,59,.95); color:#fff; border-color:transparent; }
+  #bar { position:absolute; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom)); display:flex; gap:8px; justify-content:center; padding:0 12px; pointer-events:auto; }
+  #bar button { background:rgba(24,26,32,.88); min-height:48px; padding:8px 14px; }
+  #bar button.primary { background:var(--amber); }
+  textarea { width:100%; background:#101217; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  #note { font:inherit; font-size:14.5px; min-height:64px; margin-top:6px; }
+  #reportBox { min-height:170px; margin-top:8px; font:12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space:pre-wrap; }
+  .q { margin-top:10px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<canvas id="camerafeed"></canvas>
+
+<div id="intro"><div>
+  <h1>입체로 놓기 시험 <small>판 4</small></h1>
+  <p class="dim">카메라로 비춘 책상이나 바닥 위에 3D 물건 하나를 놓아 보는 시험 페이지예요. 게임도 퀴즈도 아직 없습니다.</p>
+  <div class="card">
+    <ol>
+      <li>책상 앞에 앉아 폰을 책상 쪽으로 비스듬히 내려 비춥니다.</li>
+      <li>「카메라 켜고 시작」을 누르고, 카메라와 움직임 센서를 허용합니다.</li>
+      <li>폰을 좌우로 천천히 움직이면 옛 라디오 하나가 책상 위에 놓입니다.</li>
+      <li>옆에서도 위에서도 보세요. 자리가 어긋나면 「다시 놓기」를 누릅니다.</li>
+    </ol>
+    <button id="btnStart" class="primary" style="width:100%; margin-top:6px" disabled>엔진 내려받는 중…</button>
+    <p class="dim" id="inappNote" hidden></p>
+    <p class="dim">영상은 이 기기 안에서만 처리돼요. 어디에도 저장하거나 보내지 않습니다.</p>
+  </div>
+  <p class="tiny" style="margin-top:14px">공간 인식: 8th Wall Engine. Copyright © 2026 Niantic Spatial, Inc. All rights reserved. XR Engine License Agreement에 따라 사용하며, 이 소프트웨어는 어떤 보증도 없이 있는 그대로 제공됩니다. <a href="https://github.com/8thwall/engine/blob/main/LICENSE" target="_blank" rel="noopener">라이선스 전문</a><br>
+  3D 모형: Boom Box (Microsoft, CC0 1.0), Khronos glTF Sample Assets.</p>
+</div></div>
+
+<div id="hud" hidden>
+  <div id="pill">준비 중…</div>
+  <div id="bar">
+    <button id="btnPlace" class="primary">다시 놓기</button>
+    <button id="btnSmaller">작게</button>
+    <button id="btnBigger">크게</button>
+    <button id="btnPanel">결과</button>
+  </div>
+</div>
+
+<div id="panel" hidden><div>
+  <div class="row" style="align-items:center; justify-content:space-between">
+    <h1 style="margin:0">시험 결과</h1>
+    <button id="btnClose" style="flex:0 0 auto; min-height:38px; padding:6px 12px">카메라로 돌아가기</button>
+  </div>
+  <div class="card">
+    <b>해 보니 어땠나요?</b>
+    <div class="q"><div class="dim">물건이 책상이나 바닥에 놓인 느낌은</div>
+      <div class="row small" data-q="place"><button>진짜 놓인 것 같다</button><button>조금 미끄러진다</button><button>많이 어색하다</button></div></div>
+    <div class="q"><div class="dim">판 3의 그림 얹기와 견주면</div>
+      <div class="row small" data-q="vs"><button>훨씬 낫다</button><button>비슷하다</button><button>더 어색하다</button></div></div>
+    <div class="q"><div class="dim">한마디 (안 써도 돼요)</div><textarea id="note"></textarea></div>
+  </div>
+  <div class="card">
+    <div class="row" style="align-items:center; justify-content:space-between">
+      <b>기록</b><button id="btnCopy" style="flex:0 0 auto; min-height:38px; padding:6px 12px">결과 복사</button>
+    </div>
+    <textarea id="reportBox" readonly></textarea>
+    <p class="dim" id="copyNote">「결과 복사」를 눌러 대화창에 붙여 주세요.</p>
+  </div>
+</div></div>
+
+<script type="module">
+// 버리는 시험 페이지 판 4. 확인하려는 것: 공간 인식 엔진이 이 휴대폰과 브라우저에서 도는가, 3D 물건이 책상 위에 놓인 것처럼 보이는가.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+window.THREE = THREE;   // 엔진의 three.js 연결 모듈이 전역 THREE를 쓴다
+
+const Q = new URLSearchParams(location.search);
+const $ = (s) => document.querySelector(s);
+const sec = (ms) => (ms / 1000).toFixed(1) + '초';
+
+const S = {
+  t0: performance.now(), xrReadyMs: null, started: false, startAt: null,
+  xrVersion: '', compatible: null, cam: [], camStatus: '',
+  track: { status: '', reason: '', since: null, firstNormalMs: null, normalMs: 0, limitedMs: 0, lost: 0 },
+  stamps: [], modelReady: false, modelMs: null, recenters: 0, scale: 1, popAt: 0,
+  feel: { place: '', vs: '', note: '' }, errors: [],
+};
+window.__spike = S;
+let holder = null, three = null;
+
+function env() {
+  const ua = navigator.userAgent; let os = '알 수 없음'; let m;
+  if ((m = ua.match(/iPhone OS (\d+)[_.](\d+)/))) os = `아이폰 iOS ${m[1]}.${m[2]}`;
+  else if ((m = ua.match(/CPU OS (\d+)[_.](\d+)/))) os = `아이패드 iPadOS ${m[1]}.${m[2]}`;
+  else if ((m = ua.match(/Android (\d+(?:\.\d+)?)/))) os = `안드로이드 ${m[1]}`;
+  else if (/Macintosh/.test(ua)) os = '맥'; else if (/Windows/.test(ua)) os = '윈도우'; else if (/Linux/.test(ua)) os = '리눅스';
+  let inapp = '';
+  if (/KAKAOTALK/i.test(ua)) inapp = '카카오톡'; else if (/NAVER\(inapp/i.test(ua)) inapp = '네이버 앱'; else if (/Instagram/i.test(ua)) inapp = '인스타그램';
+  else if (/FBAN|FBAV/i.test(ua)) inapp = '페이스북'; else if (/\bLine\//i.test(ua)) inapp = '라인'; else if (/DaumApps/i.test(ua)) inapp = '다음 앱'; else if (/; wv\)/.test(ua)) inapp = '앱 안 브라우저';
+  let br = '알 수 없음';
+  if (/SamsungBrowser/.test(ua)) br = '삼성 인터넷'; else if (/CriOS/.test(ua)) br = '크롬'; else if (/FxiOS|Firefox/.test(ua)) br = '파이어폭스';
+  else if (/EdgiOS|Edg\//.test(ua)) br = '엣지'; else if (/Chrome\//.test(ua)) br = '크롬'; else if (/Safari\//.test(ua)) br = '사파리';
+  return { ua, os, br, inapp };
+}
+const ENV = env();
+if (ENV.inapp) { const n = $('#inappNote'); n.hidden = false; n.textContent = `지금 ${ENV.inapp} 안에서 열렸어요. 여기서도 되는지 보는 것이 시험의 일부예요.`; }
+
+function err(where, e) {
+  const msg = `${where}: ${e && (e.name || '')} ${e && (e.message || e)}`.replace(/\s+/g, ' ').trim();
+  if (!S.errors.includes(msg)) S.errors.push(msg); console.warn('[시험]', msg); report();
+}
+function pill(text, kind) { const p = $('#pill'); p.textContent = text; p.className = kind || ''; }
+
+// ---------- 3D 장면 ----------
+function loadModel() {
+  const t = performance.now();
+  new GLTFLoader().load('radio.glb', (gltf) => {
+    const m = gltf.scene;
+    const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+    m.scale.setScalar(0.8 / Math.max(size.x, size.y, size.z));          // 가장 긴 변을 0.8로
+    const b = new THREE.Box3().setFromObject(m); const c = b.getCenter(new THREE.Vector3());
+    m.position.set(-c.x, -b.min.y, -c.z);                                // 바닥에 닿게, 가운데로
+    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
+    const turn = new THREE.Group(); turn.add(m);   // 이 모형은 앞면이 +Z, 곧 처음 카메라 쪽을 본다
+    holder.add(turn); S.modelReady = true; S.modelMs = performance.now() - t; S.popAt = performance.now(); report();
+  }, undefined, (e) => err('모형 불러오기', e));
+}
+const sceneModule = () => ({
+  name: 'radio-scene',
+  onStart: ({ canvas }) => {
+    const { scene, camera, renderer } = XR8.Threejs.xrScene(); three = { scene, camera, renderer };
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+    try { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.9;
+    } catch (e) { err('주변 빛 만들기', e); scene.add(new THREE.AmbientLight(0xffffff, 1.2)); }
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(2.5, 6, 3.5); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024); const sc = sun.shadow.camera; sc.left = -3; sc.right = 3; sc.top = 3; sc.bottom = -3; sc.near = 0.5; sc.far = 20;
+    sun.shadow.bias = -0.0004; scene.add(sun);
+    // 그림자만 받는 투명한 바닥 (y=0이 비춘 책상이나 바닥 면이다)
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.42 }));
+    ground.receiveShadow = true; scene.add(ground);
+    holder = new THREE.Group(); scene.add(holder); loadModel();
+    holder.position.set(0, parseFloat(Q.get('y')) || 0, parseFloat(Q.get('z')) || 0);   // 확인용: 센서가 없는 곳에서 물건을 화면 안으로 올린다
+    // 처음 카메라 자리: 면에서 2만큼 위, 물건에서 2.6만큼 뒤. 실제 크기는 엔진이 이 높이에 맞춰 잡는다
+    camera.position.set(0, 2, 2.6);
+    canvas.addEventListener('touchmove', (e) => e.preventDefault());
+    XR8.XrController.updateCameraProjectionMatrix({ origin: camera.position, facing: camera.quaternion });
+  },
+  onUpdate: ({ processCpuResult }) => {
+    const now = performance.now(); S.stamps.push(now); while (S.stamps.length && now - S.stamps[0] > 2000) S.stamps.shift();
+    const r = processCpuResult && processCpuResult.reality;
+    if (r && r.trackingStatus) setTrack(r.trackingStatus, r.trackingReason || '', now);
+    if (holder) { const age = now - S.popAt; const k = age < 450 ? 1 + 2.70158 * Math.pow(age / 450 - 1, 3) + 1.70158 * Math.pow(age / 450 - 1, 2) : 1; holder.scale.setScalar(Math.max(0.001, S.scale * k)); }
+  },
+  onCameraStatusChange: ({ status }) => {
+    S.camStatus = status; S.cam.push(`${status} ${sec(performance.now() - (S.startAt || S.t0))}`);
+    if (status === 'requesting') pill('카메라를 허용해 주세요');
+    else if (status === 'hasVideo') pill('책상이나 바닥을 비추고 폰을 좌우로 천천히 움직여 주세요');
+    else if (status === 'failed') pill('카메라가 켜지지 않았어요', 'bad');
+    report();
+  },
+  onException: (e) => err('엔진 오류', e),
+  listeners: [{ event: 'reality.trackingstatus', process: ({ detail }) => { if (detail && detail.status) setTrack(detail.status, detail.reason || '', performance.now()); } }],
+});
+function setTrack(status, reason, now) {
+  const t = S.track;
+  if (t.since != null) { if (t.status === 'NORMAL') t.normalMs += now - t.since; else t.limitedMs += now - t.since; }
+  t.since = now;
+  if (status === t.status && reason === t.reason) return;
+  if (t.status === 'NORMAL' && status !== 'NORMAL') t.lost++;
+  t.status = status; t.reason = reason;
+  if (status === 'NORMAL') { if (t.firstNormalMs == null) t.firstNormalMs = now - S.startAt; pill('공간을 찾았어요. 옆에서도 위에서도 보세요', 'good'); }
+  else pill(reason === 'INITIALIZING' ? '공간을 찾는 중… 폰을 좌우로 천천히 움직여 주세요' : '잠깐 놓쳤어요. 천천히 움직여 주세요');
+  report();
+}
+
+// ---------- 시작 ----------
+function start() {
+  if (S.started) return; S.started = true; S.startAt = performance.now();
+  $('#intro').hidden = true; $('#hud').hidden = false; pill('카메라 여는 중…');
+  try {
+    XR8.addCameraPipelineModules([
+      XR8.GlTextureRenderer.pipelineModule(),       // 카메라 영상을 그린다
+      XR8.Threejs.pipelineModule(),                 // three.js 장면을 만든다
+      XR8.XrController.pipelineModule(),            // 공간 추적
+      XRExtras.FullWindowCanvas.pipelineModule(),   // 캔버스를 화면에 맞춘다
+      XRExtras.Loading.pipelineModule(),            // 불러오는 화면과 권한 안내
+      XRExtras.RuntimeError.pipelineModule(),       // 실행 중 오류 안내
+      sceneModule(),
+    ]);
+    const opts = { canvas: $('#camerafeed') };
+    if (Q.get('any') === '1') opts.allowedDevices = XR8.XrConfig.device().ANY;   // 확인용: 컴퓨터에서도 돌린다
+    XR8.run(opts);
+  } catch (e) { err('시작', e); pill('시작하지 못했어요. 「결과」를 눌러 내용을 보내 주세요', 'bad'); }
+}
+function onXrLoaded() {
+  S.xrReadyMs = performance.now() - S.t0;
+  try { S.xrVersion = XR8.version ? XR8.version() : ''; } catch (_) {}
+  try { S.compatible = XR8.XrDevice.isDeviceBrowserCompatible(); } catch (_) {}
+  const b = $('#btnStart'); b.disabled = false; b.textContent = '카메라 켜고 시작'; report();
+  if (Q.get('auto') === '1') start();
+}
+if (window.XR8) onXrLoaded(); else window.addEventListener('xrloaded', onXrLoaded);
+setTimeout(() => { if (S.xrReadyMs == null) { $('#btnStart').textContent = '엔진을 받지 못했어요'; err('엔진 내려받기', '20초가 지나도 준비되지 않음'); } }, 20000);
+
+// ---------- 결과 ----------
+function report() {
+  const d = new Date(); const p2 = (n) => String(n).padStart(2, '0'); const t = S.track; const now = performance.now();
+  const fps = S.stamps.length > 1 ? (S.stamps.length - 1) / ((S.stamps[S.stamps.length - 1] - S.stamps[0]) / 1000) : null;
+  let normal = t.normalMs, limited = t.limitedMs; if (t.since != null) { if (t.status === 'NORMAL') normal += now - t.since; else limited += now - t.since; }
+  const errors = [...(window.__early || []), ...S.errors];
+  const lines = [
+    '[입체로 놓기 시험 결과] 판 4',
+    `때: ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`,
+    `기기·브라우저: ${ENV.os} · ${ENV.br}`,
+    `앱 안 브라우저: ${ENV.inapp || '아님'}`,
+    `엔진: ${S.xrReadyMs == null ? '아직 준비 안 됨' : `준비 ${sec(S.xrReadyMs)}`}${S.xrVersion ? ', 버전 ' + S.xrVersion : ''}${S.compatible == null ? '' : ', 이 기기 지원 ' + (S.compatible ? '예' : '아니오')}`,
+    `카메라: ${S.cam.join(' → ') || (S.started ? '응답 없음' : '아직 안 켬')}`,
+    `공간 추적: ${t.status ? `${t.status}${t.reason ? '(' + t.reason + ')' : ''}` : '-'}, 처음 찾기까지 ${t.firstNormalMs != null ? sec(t.firstNormalMs) : '아직'}, 놓친 횟수 ${t.lost}, 찾은 시간 ${sec(normal)} · 못 찾은 시간 ${sec(limited)}`,
+    `화면: ${fps ? '초당 ' + fps.toFixed(0) + '장' : '-'}`,
+    `모형: ${S.modelReady ? '불러옴 (' + sec(S.modelMs) + ')' : '아직'}, 크기 ×${S.scale.toFixed(2)}, 다시 놓기 ${S.recenters}번`,
+    `느낌: 놓인 느낌=${S.feel.place || '-'}, 판 3과 견주면=${S.feel.vs || '-'}${S.feel.note.trim() ? ', 한마디=' + S.feel.note.trim() : ''}`,
+    `문제: ${errors.length ? errors.join(' | ') : '없음'}`,
+    `UA: ${ENV.ua}`,
+  ];
+  const text = lines.join('\n'); const box = $('#reportBox'); box.value = text;
+  if (!$('#panel').hidden) { box.style.height = 'auto'; box.style.height = (box.scrollHeight + 4) + 'px'; }
+  return text;
+}
+window.__report = report;
+window.__dbg = () => three && ({ cam: three.camera.position.toArray(), quat: three.camera.quaternion.toArray(), proj: Array.from(three.camera.projectionMatrix.elements), holder: holder.position.toArray(), kids: holder.children.length, scale: holder.scale.x, render: { ...three.renderer.info.render }, size: [three.renderer.domElement.width, three.renderer.domElement.height] });
+async function copyReport() {
+  const text = report(); let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {
+    try { const t = $('#reportBox'); t.focus(); t.select(); t.setSelectionRange(0, text.length); ok = document.execCommand('copy'); } catch (__) {}
+  }
+  $('#copyNote').textContent = ok ? '복사했어요. 대화창에 붙여 넣어 주세요.' : '자동 복사가 안 돼요. 위 상자의 글을 길게 눌러 전체 선택한 뒤 복사해 주세요.';
+}
+
+// ---------- 단추 ----------
+$('#btnStart').onclick = start;
+$('#btnPlace').onclick = () => { try { XR8.XrController.recenter(); S.recenters++; S.popAt = performance.now(); } catch (e) { err('다시 놓기', e); } report(); };
+$('#btnSmaller').onclick = () => { S.scale = Math.max(0.2, S.scale * 0.8); report(); };
+$('#btnBigger').onclick = () => { S.scale = Math.min(5, S.scale * 1.25); report(); };
+$('#btnPanel').onclick = () => { $('#panel').hidden = false; report(); };
+$('#btnClose').onclick = () => { $('#panel').hidden = true; };
+$('#btnCopy').onclick = copyReport;
+for (const row of document.querySelectorAll('#panel [data-q]')) for (const b of row.querySelectorAll('button')) b.onclick = () => {
+  for (const x of row.querySelectorAll('button')) x.classList.toggle('on', x === b); S.feel[row.dataset.q] = b.textContent; report(); };
+$('#note').oninput = (e) => { S.feel.note = e.target.value; report(); };
+window.addEventListener('unhandledrejection', (e) => err('페이지 오류', e.reason));
+report();
+// 확인용 주소 옵션: ?any=1 (컴퓨터에서도 실행), ?auto=1 (바로 시작), ?y=1.2&z=-2 (물건 자리 옮기기)
+</script>
+</body>
+</html>
