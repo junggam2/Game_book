@@ -282,6 +282,8 @@ function loadEngine() {
 }
 
 // ---------- 화면 소스 ----------
+// 인식이 느린 기기에서는 「계속 보이는 중」으로 치는 간격을 그만큼 늘린다
+const gapFor = (base) => Math.max(base, (S.ivEma || 0) * 2.5);
 const frameSize = () => { const s = S.src; return s ? [s.videoWidth || s.width || 0, s.videoHeight || s.height || 0] : [0, 0]; };
 async function startCamera() {
   if (!window.isSecureContext) throw Object.assign(new Error('https 주소가 아니라서 카메라를 열 수 없음'), { name: 'Insecure' });
@@ -328,7 +330,8 @@ async function loop() {
       const dets = await S.engine.detect(S.src, now);
       const t1 = performance.now(); const dt = t1 - now;
       if (S.firstInferMs == null) S.firstInferMs = dt; else S.inferEma = S.inferEma == null ? dt : S.inferEma * 0.9 + dt * 0.1;
-      S.frames++; S.stamps.push(t1); while (S.stamps.length && t1 - S.stamps[0] > 2000) S.stamps.shift();
+      if (S.prevT != null && t1 - S.prevT < 5000) S.ivEma = S.ivEma == null ? t1 - S.prevT : S.ivEma * 0.8 + (t1 - S.prevT) * 0.2;
+      S.prevT = t1; S.frames++; S.stamps.push(t1); while (S.stamps.length && t1 - S.stamps[0] > 2000) S.stamps.shift();
       S.lastDets = dets;
       if (S.phase === 'scan') onScan(dets, t1); else if (S.phase === 'find' || S.phase === 'won') onFind(dets, t1);
       if (S.frames % 25 === 1) report();
@@ -365,7 +368,7 @@ function beginScan() {
   pill('둘러보는 중…'); report();
 }
 function onScan(dets, now) {
-  const sc = S.scan; const [fw, fh] = frameSize(); const area = fw * fh; const gap = Math.max(350, (S.inferEma || 0) * 3);
+  const sc = S.scan; const [fw, fh] = frameSize(); const area = fw * fh; const gap = gapFor(350);
   const seen = new Set();
   for (const d of dets) {
     if (!usable(d, area) || seen.has(d.label)) continue;
@@ -438,9 +441,9 @@ function onFind(dets, now) {
     if (cand) {
       s.lastSeen = now; s.score = cand.score;
       s.box = s.box ? { x: s.box.x + (cand.x - s.box.x) * 0.45, y: s.box.y + (cand.y - s.box.y) * 0.45, w: s.box.w + (cand.w - s.box.w) * 0.45, h: s.box.h + (cand.h - s.box.h) * 0.45 } : { x: cand.x, y: cand.y, w: cand.w, h: cand.h };
-    } else if (now - s.lastSeen > 1500) s.box = null;
+    } else if (now - s.lastSeen > gapFor(1500)) s.box = null;
   }
-  const fresh = (s) => s.box && now - s.lastSeen <= CFG.gapMs;
+  const fresh = (s) => s.box && now - s.lastSeen <= gapFor(CFG.gapMs);
   const under = (s) => { const b = s.box, m = 0.08; return cx >= b.x - b.w * m && cx <= b.x + b.w * (1 + m) && cy >= b.y - b.h * m && cy <= b.y + b.h * (1 + m); };
   let aimed = null;   // 가운데 표시 아래에 있는, 아직 안 열린 물건 가운데 가장 작은 것
   for (const s of S.slots) if (!s.opened && fresh(s) && under(s) && (!aimed || s.box.w * s.box.h < aimed.box.w * aimed.box.h)) aimed = s;
@@ -448,7 +451,7 @@ function onFind(dets, now) {
   for (const s of S.slots) {
     if (s.opened) continue;
     if (fresh(s) && (!AIM || s === aimed)) { s.lastAim = now; if (s.hold == null) s.hold = now; if (now - s.hold >= CFG.holdMs) openSlot(s, '카메라', now); }
-    else if (now - (s.lastAim || -1e9) > CFG.gapMs) s.hold = null;
+    else if (now - (s.lastAim || -1e9) > gapFor(CFG.gapMs)) s.hold = null;
   }
 }
 function win(now) {
@@ -494,7 +497,7 @@ function draw(dets, now) {
     for (const d of dets) { g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.5 * u; g.strokeRect(d.x, d.y, d.w, d.h); tag(g, `${ko(d.label)} ${pct(d.score)}`, d.x, d.y, u, false); }
   }
   if (S.phase === 'find' || S.phase === 'won') for (const s of S.slots) {
-    const b = s.box; if (!b || now - s.lastSeen > 700) continue;
+    const b = s.box; if (!b || now - s.lastSeen > gapFor(700)) continue;
     const cx = b.x + b.w / 2;
     if (!s.opened) {
       const p = s.hold == null ? 0 : Math.min(1, (now - s.hold) / CFG.holdMs);
